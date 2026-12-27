@@ -354,6 +354,8 @@
             top: 20px;
             right: 35px;
             color: white;
+            background: none;
+            border: none;
             font-size: 40px;
             font-weight: bold;
             cursor: pointer;
@@ -592,7 +594,7 @@
                 <div class="card">
                     <div class="card-icon">📍</div>
                     <h3>Location</h3>
-                    p><strong>Mavli,Udaipur, Rajasthan
+                    <p><strong>Mavli, Udaipur, Rajasthan</strong></p>
                     <p>Conveniently located with modern facilities and comfortable learning environment.</p>
                 </div>
             </div>
@@ -608,7 +610,7 @@
     </section>
 
     <div id="imageModal" class="modal">
-        <span class="close" onclick="closeModal()">&times;</span>
+        <button type="button" class="close" aria-label="Close image preview" onclick="closeModal()">&times;</button>
         <div class="modal-content">
             <img id="modalImage" src="" alt="">
         </div>
@@ -711,7 +713,7 @@
                 <div>
                     <h4>📞 Contact</h4>
                     <p>Phone: +91 99294 99188</p>
-                    <p>Location: near tehsil road,Mavli, Udaipur,Rajasthan</p>
+                    <p>Location: Near Tehsil Road, Mavli, Udaipur, Rajasthan</p>
                 </div>
                 <div>
                     <h4>🕐 Working Hours</h4>
@@ -728,15 +730,15 @@
 
     <script>
         const galleryImages = [
-            'https://raw.githubusercontent.com/divyarajsingh2021-pixel/manas-it-center/main/IMG-20251229-WA0007.jpg',
-            'https://raw.githubusercontent.com/divyarajsingh2021-pixel/manas-it-center/main/IMG-20251229-WA0009.jpg',
-            'https://raw.githubusercontent.com/divyarajsingh2021-pixel/manas-it-center/main/IMG-20251229-WA0011.jpg',
-            'https://raw.githubusercontent.com/divyarajsingh2021-pixel/manas-it-center/main/IMG-20251229-WA0012.jpg',
-            'https://raw.githubusercontent.com/divyarajsingh2021-pixel/manas-it-center/main/IMG-20251229-WA0013.jpg',
-            'https://raw.githubusercontent.com/divyarajsingh2021-pixel/manas-it-center/main/IMG-20251229-WA0014.jpg',
-            'https://raw.githubusercontent.com/divyarajsingh2021-pixel/manas-it-center/main/IMG-20251229-WA0016.jpg',
-            'https://raw.githubusercontent.com/divyarajsingh2021-pixel/manas-it-center/main/IMG-20251229-WA0017.jpg',
-            'https://raw.githubusercontent.com/divyarajsingh2021-pixel/manas-it-center/main/IMG-20251229-WA0018.jpg'
+            'IMG-20251229-WA0007.jpg',
+            'IMG-20251229-WA0009.jpg',
+            'IMG-20251229-WA0011.jpg',
+            'IMG-20251229-WA0012.jpg',
+            'IMG-20251229-WA0013.jpg',
+            'IMG-20251229-WA0014.jpg',
+            'IMG-20251229-WA0016.jpg',
+            'IMG-20251229-WA0017.jpg',
+            'IMG-20251229-WA0018.jpg'
         ];
 
         function loadGallery() {
@@ -744,12 +746,17 @@
             galleryImages.forEach((imgUrl, index) => {
                 const item = document.createElement('div');
                 item.className = 'gallery-item';
-                item.innerHTML = `
-                    <img src="${imgUrl}" alt="Institute Photo ${index + 1}" onclick="openModal('${imgUrl}')">
-                    <div class="gallery-overlay">
-                        <p>Click to View</p>
-                    </div>
-                `;
+                item.addEventListener('click', () => openModal(imgUrl));
+                const img = document.createElement('img');
+                img.src = imgUrl;
+                img.alt = `Institute Photo ${index + 1}`;
+                img.loading = 'lazy';
+                const overlay = document.createElement('div');
+                overlay.className = 'gallery-overlay';
+                const label = document.createElement('p');
+                label.textContent = 'Click to View';
+                overlay.appendChild(label);
+                item.append(img, overlay);
                 galleryGrid.appendChild(item);
             });
         }
@@ -764,6 +771,12 @@
         function closeModal() {
             document.getElementById('imageModal').style.display = 'none';
         }
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeModal();
+            }
+        });
 
         window.onclick = function(event) {
             const modal = document.getElementById('imageModal');
@@ -815,14 +828,24 @@
             enrollments.forEach((enrollment, index) => {
                 const entry = document.createElement('div');
                 entry.style.cssText = 'padding: 1rem; background: rgba(255,255,255,0.05); margin-bottom: 0.8rem; border-radius: 5px; border-left: 3px solid #ff6b35;';
-                entry.innerHTML = `
-                    <strong>#${index + 1} - ${enrollment.name}</strong><br>
-                    📧 ${enrollment.email}<br>
-                    📞 ${enrollment.phone}<br>
-                    📚 Course: ${enrollment.course}<br>
-                    🕐 Batch: ${enrollment.batch}<br>
-                    <small style="opacity: 0.7;">📅 ${enrollment.timestamp}</small>
-                `;
+                const title = document.createElement('strong');
+                title.textContent = `#${index + 1} - ${enrollment.name}`;
+                entry.appendChild(title);
+                const lines = [
+                    `Email: ${enrollment.email}`,
+                    `Phone: ${enrollment.phone}`,
+                    `Course: ${enrollment.course}`,
+                    `Batch: ${enrollment.batch}`
+                ];
+                lines.forEach((text) => {
+                    entry.appendChild(document.createElement('br'));
+                    entry.appendChild(document.createTextNode(text));
+                });
+                entry.appendChild(document.createElement('br'));
+                const meta = document.createElement('small');
+                meta.style.opacity = '0.7';
+                meta.textContent = enrollment.timestamp;
+                entry.appendChild(meta);
                 dataList.appendChild(entry);
             });
         }
@@ -834,3 +857,4 @@
     </script>
 </body>
 </html>
+
